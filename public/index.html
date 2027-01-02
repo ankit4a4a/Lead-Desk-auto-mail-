@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Mail Sender</title>
+<link rel="icon" href="/assets/icon.svg" type="image/svg+xml" />
+<script src="/assets/theme.js"></script>
+<link rel="stylesheet" href="/assets/app.css" />
+<link rel="stylesheet" href="/assets/theme.css" />
+</head>
+<body class="app no-wa">
+<nav class="rail" aria-label="Main menu">
+  <a class="brand" href="#dash"><span class="logo" aria-hidden="true"></span>Mail Sender</a>
+  <div class="menu">
+    <a href="#dash"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg><span>Dashboard</span></a>
+    <a href="#mail"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4L16 5l3 3L8 19zM14 7l3 3"/></svg><span>E-mail</span></a>
+    <a href="#leads"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.500"/><path d="M2.500 20c.6-3.600 3.200-5.500 6.500-5.500s5.900 1.900 6.500 5.500M19 8v6M16 11h6"/></svg><span>Leads</span><span class="count" id="navLeads"></span></a>
+    <a href="#unsent"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v12H3zM3 7l9 7 9-7"/></svg><span>Not sent</span><span class="count" id="navUnsent"></span></a>
+    <a href="#sent"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3L10 14M21 3l-7 18-4-7-7-4z"/></svg><span>Sent</span><span class="count" id="navSent"></span></a>
+    <a href="#replies"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 7V3L3 10l7 7v-4c5 0 8 1.500 11 6 0-7-4-12-11-12z"/></svg><span>Replies</span><span class="num-new" id="navUnread" hidden></span></a>
+    <a href="#whatsapp" data-wa-only><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.300-4A8.500 8.500 0 1 1 8.500 19z"/><path d="M9 9c0 3.500 2.500 6 6 6"/></svg><span>WhatsApp</span></a>
+    <a href="#users" data-admin data-login hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.500"/><path d="M2.500 20c.6-3.600 3.200-5.500 6.500-5.500s5.900 1.900 6.500 5.500M16 5a3.500 3.500 0 010 6.500M18 14.800c2 .7 3.200 2.500 3.500 5.200"/></svg><span>Users</span></a>
+    <a class="set-link" href="#accounts" data-admin hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h13v10H3zM3 7l6.500 5L16 7M19 14v6M16 17h6"/></svg><span>Gmail accounts</span></a>
+    <a class="set-link" href="#settings" data-admin hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg><span>Settings</span></a>
+  </div>
+  <div class="me">
+    <span class="mark" id="meMark" aria-hidden="true" data-login></span>
+    <div class="who-me" data-login><b id="meName"></b><small id="meRole"></small></div>
+    <a class="icon-btn set-top" href="#accounts" aria-label="Gmail accounts" data-admin hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h13v10H3zM3 7l6.500 5L16 7M19 14v6M16 17h6"/></svg></a>
+    <a class="icon-btn set-top" href="#settings" aria-label="Settings" data-admin hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></a>
+    <button type="button" class="icon-btn" id="themeBtn" aria-label="Switch between light and dark" title="Light / dark"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 010 16z" fill="currentColor"/></svg></button>
+    <button type="button" class="icon-btn" id="logoutBtn" data-login aria-label="Log out" title="Log out"><svg viewBox="0 0 24 24"><path d="M10 4H5v16h5M14 8l4 4-4 4M18 12H9"/></svg></button>
+  </div>
+</nav>
+
+<main>
+  <div class="note warn" id="gmailNote" hidden><span id="gmailNoteText"></span><a class="btn small" href="#accounts" data-admin hidden>Add an account</a></div>
+
+  <!-- ================= Dashboard ================= -->
+  <section data-page="dash">
+    <header class="page-head"><h1>Dashboard</h1><div class="head-acts"><button class="btn" type="button" data-upload>Upload leads</button><button class="btn" type="button" data-add>Add lead</button></div></header>
+    <div class="route">
+      <div class="auto">
+        <label class="auto-switch"><input type="checkbox" role="switch" id="autoMail" aria-describedby="autoText" /><span class="track" aria-hidden="true"></span><b id="autoTitle">Auto mail</b></label>
+        <p id="autoText"></p>
+        <div class="go-acts" id="goActs"></div>
+      </div>
+      <div id="route"></div>
+    </div>
+    <div class="ledger panel-box" id="ledger"></div>
+    <div class="two dash-mid">
+      <div class="panel-box pad days"><div class="row-head"><h2>Last 14 days</h2></div><div id="days"></div></div>
+      <div class="panel-box pad"><div class="row-head"><h2>Latest replies</h2><a href="#replies">All replies</a></div><ul class="latest" id="latest"></ul></div>
+    </div>
+    <div class="panel-box pad mail-card"><div><h2>Your e-mail</h2><p id="mailBrief"></p></div><a class="btn primary" href="#mail">Edit e-mail</a></div>
+    <form class="panel-box pad rules" id="rulesForm" data-admin hidden novalidate>
+      <h2>Sending rules</h2>
+      <div class="rule-grid">
+        <div class="rule"><label for="rPer">E-mails per account per day<small>30 at most. Reminders count too.</small></label><input id="rPer" name="perAccount" type="number" min="1" max="30" /></div>
+        <div class="rule" data-wa-only><label for="rAllowed">WhatsApp messages per day<small>Only with the WhatsApp API.</small></label><input id="rAllowed" name="allowedPerDay" type="number" min="1" max="400" /></div>
+        <div class="rule"><span>Send between<small>Hours of the day</small></span><span class="pair"><input name="startHour" type="number" min="0" max="23" aria-label="From hour" /><span>and</span><input name="endHour" type="number" min="1" max="24" aria-label="To hour" /></span></div>
+        <div class="rule"><span>Pause between two e-mails<small>Seconds, for each Gmail account</small></span><span class="pair"><input name="gapMinSec" type="number" min="10" max="7200" aria-label="Shortest pause in seconds" /><span>to</span><input name="gapMaxSec" type="number" min="10" max="7200" aria-label="Longest pause in seconds" /></span></div>
+        <label class="rule switch"><span class="rule-t">One reminder when nobody answers<small>In the same conversation. Counts in the daily limit.</small></span><input type="checkbox" name="reminderOn" /><span></span></label>
+        <div class="rule"><label for="rDays">Reminder after days<small>The text is under <a href="#settings">Settings</a>.</small></label><input id="rDays" name="reminderDays" type="number" min="2" max="30" /></div>
+      </div>
+    </form>
+  </section>
+
+  <!-- ================= Gmail accounts (admin) ================= -->
+  <section data-page="accounts" hidden>
+    <header class="page-head"><h1>Gmail accounts</h1></header>
+    <p class="lead">Add as many as you like. Each one sends at most 30 e-mails a day, and they take turns.</p>
+    <div class="panel-box pad boxes" id="boxes">
+      <div class="row-head"><h2>Your accounts</h2><span class="hint" id="boxSum"></span></div>
+      <ul class="box-list" id="boxList"></ul>
+      <div class="box-add"><a class="btn primary" id="boxAdd" href="/api/gmail/connect">Add Gmail account</a><span class="hint" id="boxHint"></span></div>
+      <details id="keyBox"><summary>Google keys: step by step, with links</summary>
+        <form id="keyForm" novalidate autocomplete="off">
+          <ol class="steps">
+            <li><b>Make a project.</b> <a href="https://console.cloud.google.com/projectcreate" target="_blank" rel="noopener">Open New project</a>, name it "Mail Sender" or anything you like, press Create. Check that it is selected at the top of the next pages.</li>
+            <li><b>Switch the Gmail API on.</b> <a href="https://console.cloud.google.com/apis/library/gmail.googleapis.com" target="_blank" rel="noopener">Open Gmail API</a> and press Enable.</li>
+            <li><b>Set up the consent screen.</b> <a href="https://console.cloud.google.com/auth/overview" target="_blank" rel="noopener">Open Google Auth Platform</a>, press Get started, enter an app name and your e-mail, choose <b>External</b>, save.</li>
+            <li><b>Publish the app.</b> <a href="https://console.cloud.google.com/auth/audience" target="_blank" rel="noopener">Open Audience</a> and press Publish app. Without this the login ends after 7 days.</li>
+            <li><b>Create the keys.</b> <a href="https://console.cloud.google.com/auth/clients" target="_blank" rel="noopener">Open Clients</a>, press Create client, choose <b>Web application</b>, and under "Authorized redirect URIs" add this address:
+              <div class="codebox"><code id="gRedirect"></code><button class="btn small" type="button" id="gCopy">Copy</button></div></li>
+            <li><b>Paste them here.</b> After Create, Google shows the Client ID and Client secret. Copy the secret at once: Google does not show it again.</li>
+          </ol>
+          <div class="two-f">
+            <div class="field"><label for="gId">Client ID</label><input id="gId" spellcheck="false" autocapitalize="none" autocomplete="off" /></div>
+            <div class="field"><label for="gSecret">Client secret</label><input id="gSecret" type="password" autocomplete="new-password" /></div>
+          </div>
+          <p class="hint" style="margin-top:12px">After saving, press "Add Gmail account". If Google says it has not verified this app, press Advanced, then "Go to (your app name)", and tick both boxes.</p>
+          <p class="form-error" id="keyError" role="alert" hidden style="margin-top:12px"></p>
+          <div class="save-bar"><button class="btn" type="submit">Save keys</button><span class="hint">One Client ID is enough for all your accounts.</span></div>
+        </form>
+      </details>
+    </div>
+  </section>
+
+  <!-- ================= E-mail ================= -->
+  <section data-page="mail" hidden>
+    <header class="page-head"><h1>E-mail</h1><a class="btn" href="#templates">Templates</a></header>
+    <p class="lead">What you write here is what goes out. Nothing else is added except the signature and the last line below.</p>
+    <div class="letter-row">
+      <form class="letter" id="mailForm" novalidate>
+        <div class="letter-head"><h2>Your e-mail</h2><span class="hint" id="mailState" role="status"></span></div>
+        <div class="line"><label for="mName">From</label><input id="mName" maxlength="60" placeholder="Your name" autocomplete="off" /><span class="from-mail" id="mFrom"></span></div>
+        <div class="line"><label for="mSubject">Subject</label><input id="mSubject" maxlength="200" autocomplete="off" /></div>
+        <textarea id="mBody" rows="13" aria-label="Text of the e-mail"></textarea>
+        <div class="letter-foot"><span class="hint" id="insHint">Put in for each lead:</span><div class="ins" data-ins="mBody"></div></div>
+        <div data-admin hidden>
+          <div class="field"><label for="mSign">Signature <small class="hint">under the text; leave empty for none</small></label><textarea id="mSign" rows="3" placeholder="Your company, city, phone"></textarea></div>
+          <div class="field"><label for="mFoot">Last line <small class="hint">how somebody says no; it is always sent</small></label><input id="mFoot" maxlength="200" /></div>
+          <label class="switch"><input type="checkbox" id="mStop" /><span></span>Add a stop link under the last line (more likely to land in Promotions)</label>
+        </div>
+        <p class="form-error" id="mailError" role="alert" hidden></p>
+        <div class="letter-acts"><button class="btn primary" type="submit" id="mailSave">Save e-mail</button><span class="hint">Everybody gets this e-mail, each with their own name.</span></div>
+      </form>
+      <aside class="arrive">
+        <h2>How it arrives</h2>
+        <div class="mail-view" id="preview" aria-live="off"></div>
+        <div class="spam-check" id="spamCheck"></div>
+        <form class="test" id="testForm" novalidate><label for="testTo">Send a test to yourself</label><div class="with-btn"><input id="testTo" type="email" autocapitalize="none" spellcheck="false" placeholder="you@gmail.com" /><button class="btn" type="submit" id="testGo">Send test</button></div></form>
+      </aside>
+    </div>
+    <div class="panel-box ai-card" data-admin hidden>
+      <div class="ai-head"><div><h2>AI rewrite</h2><p class="hint">After every few e-mails, the AI words your subject and text again. The meaning stays. Placeholders, links and numbers stay as they are.</p></div></div>
+      <form id="aiForm" novalidate>
+        <label class="switch"><input type="checkbox" id="aiOn" /><span></span>Rewrite automatically</label>
+        <div class="two-f">
+          <div class="field"><label for="aiProvider">AI</label><select id="aiProvider"><option value="gemini">Google Gemini (free tier)</option><option value="groq">Groq (free tier)</option></select></div>
+          <div class="field"><label for="aiEvery">New wording after this many e-mails</label><input id="aiEvery" type="number" min="5" max="500" /></div>
+        </div>
+        <div class="field"><label for="aiKey">API key</label><input id="aiKey" type="password" autocomplete="off" /><span class="hint">Get a free key: <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a> or <a href="https://console.groq.com/keys" target="_blank" rel="noopener">Groq console</a></span></div>
+        <p class="form-error" id="aiError" role="alert" hidden></p>
+        <div class="letter-acts"><button class="btn primary" type="submit">Save</button><button class="btn" type="button" id="aiTry">Show a sample</button></div>
+      </form>
+      <div class="ai-sample" id="aiSample" hidden><b id="aiSampleSubject"></b><p id="aiSampleBody"></p></div>
+    </div>
+  </section>
+
+  <!-- ================= Leads ================= -->
+  <section data-page="leads" hidden>
+    <header class="page-head"><h1>Leads</h1></header>
+    <div class="ways">
+      <button type="button" class="way-in drop" data-upload><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 16v4h16v-4"/></svg><span><b>Upload a file</b><small>Any Excel sheet, in any order. It is sorted by itself. You can also drop it here.</small></span></button>
+      <button type="button" class="way-in" data-add><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span><b>Add one lead</b><small>Type in name, company and e-mail.</small></span></button>
+    </div>
+    <div class="strip" data-strip></div>
+    <div class="panel-box" id="leadsBox"></div>
+  </section>
+
+  <!-- ================= Not sent / Sent ================= -->
+  <section data-page="unsent" hidden>
+    <header class="page-head"><h1>Not sent</h1><div class="head-acts"><button class="btn" type="button" data-upload>Upload leads</button><button class="btn" type="button" data-add>Add lead</button></div></header>
+    <div class="strip" data-strip></div>
+    <div class="panel-box" id="unsentBox"></div>
+  </section>
+  <section data-page="sent" hidden>
+    <header class="page-head"><h1>Sent</h1></header>
+    <div class="panel-box" id="sentBox"></div>
+  </section>
+
+  <!-- ================= Replies ================= -->
+  <section data-page="replies" hidden>
+    <header class="page-head"><h1>Replies</h1><button class="btn" id="syncBtn" type="button">Check for replies</button></header>
+    <div class="panel-box desk" id="desk">
+      <div class="list-side">
+        <div class="list-tools"><input class="search" id="leadSearch" type="search" placeholder="Search" aria-label="Search replies" />
+          <select id="leadOnly" aria-label="Show only"><option value="">All</option><option value="interested">Interested</option><option value="later">Later</option><option value="not_interested">Not interested</option><option value="stop">Do not contact</option></select></div>
+        <ul class="lead-list" id="leadList"></ul>
+      </div>
+      <div class="side-host" id="sideHost"><div class="lead-side" id="leadSide"></div></div>
+    </div>
+  </section>
+
+  <!-- ================= WhatsApp ================= -->
+  <section data-page="whatsapp" hidden>
+    <header class="page-head"><h1>WhatsApp</h1><a class="btn" href="#templates">Edit the texts</a></header>
+    <p class="lead">One lead after the other: open the chat, press send in WhatsApp, come back and go on.</p>
+    <div id="waBox"></div>
+  </section>
+
+  <!-- ================= Templates ================= -->
+  <section data-page="templates" hidden>
+    <header class="page-head"><h1>Templates</h1><button class="btn primary" id="tplAdd" type="button">Add template</button></header>
+    <p class="lead">Words in brackets are filled in for each lead: {first_name}, {name}, {company}, {city}, {sender}.<span data-wa-only> In e-mails {whatsapp} becomes a button to your WhatsApp.</span></p>
+    <div class="panel-box" id="tplList"></div>
+  </section>
+
+  <!-- ================= Users ================= -->
+  <section data-page="users" hidden>
+    <header class="page-head"><h1>Users</h1><button class="btn primary" id="userAdd" type="button">Add user</button></header>
+    <div class="table-wrap panel-box"><table class="plain"><thead><tr><th>User</th><th class="num">Leads</th><th class="num">Sent</th><th class="num">Replied</th><th class="num">Interested</th><th>Last login</th><th></th></tr></thead><tbody id="userRows"></tbody></table></div>
+  </section>
+
+  <!-- ================= Settings ================= -->
+  <section data-page="settings" hidden>
+    <header class="page-head"><h1>Settings</h1></header>
+    <div class="stack">
+      <form class="panel-box set" id="setForm" novalidate>
+        <h2>E-mail</h2>
+        <p class="hint">Your text and signature are under <a href="#mail">E-mail</a>. The daily limit and hours are on the <a href="#dash">dashboard</a>.</p>
+        <div class="field"><label for="sRB">Reminder text</label><textarea id="sRB" name="reminderBody" rows="6"></textarea></div>
+        <div class="nums">
+          <div class="field"><label for="sR">Reminder after days</label><input id="sR" name="reminderDays" type="number" min="2" max="30" /></div>
+          <div class="field"><label for="sC">"No answer" after days</label><input id="sC" name="closeDays" type="number" min="2" max="60" /></div>
+          <div class="field"><label for="sG1">Shortest pause, seconds</label><input id="sG1" name="gapMinSec" type="number" min="10" max="7200" /></div>
+          <div class="field"><label for="sG2">Longest pause, seconds</label><input id="sG2" name="gapMaxSec" type="number" min="10" max="7200" /></div>
+                  </div>
+        <div data-wa-only>
+        <h2 style="margin-top:28px">WhatsApp</h2>
+        <div class="field"><label for="sW">Your WhatsApp Business number</label><input id="sW" name="waNumber" inputmode="tel" placeholder="98765 43210" /><span class="hint">Used for the button {whatsapp} in e-mails: the lead writes to you first.</span></div>
+        <div id="waApi"></div>
+        <label class="switch"><input type="checkbox" name="waAutoReplyOn" /><span></span>Answer new WhatsApp messages by itself (needs the API)</label>
+        <div class="field"><label for="sWA">Automatic answer</label><textarea id="sWA" name="waAutoReply" rows="2"></textarea></div>
+        </div>
+        <p class="form-error" id="setError" role="alert" hidden style="margin-top:14px"></p>
+        <div class="save-bar"><button class="btn primary big" type="submit">Save settings</button></div>
+      </form>
+    </div>
+  </section>
+</main>
+
+<dialog id="askDialog"><form method="dialog"><h2 id="askTitle"></h2><p id="askText"></p><div class="dialog-acts"><button class="btn" id="askNo" value="no">Cancel</button><button class="btn primary" id="askYes" value="yes">OK</button></div></form></dialog>
+
+<dialog id="leadDialog" class="wide"><form id="leadForm" novalidate autocomplete="off">
+  <h2 id="leadTitle">Add lead</h2>
+  <div class="two-f">
+    <div class="field"><label for="lName">Name</label><input id="lName" maxlength="120" /></div>
+    <div class="field"><label for="lCompany">Company</label><input id="lCompany" maxlength="120" /></div>
+    <div class="field"><label for="lEmail">E-mail</label><input id="lEmail" inputmode="email" autocapitalize="none" spellcheck="false" /></div>
+    <div class="field"><label for="lPhone">Phone</label><input id="lPhone" inputmode="tel" /></div>
+    <div class="field"><label for="lCity">City</label><input id="lCity" maxlength="60" /></div>
+  </div>
+  <span class="hint">Several e-mails or numbers: separate them with a comma.</span>
+  <div class="field"><label for="lNote">Note</label><textarea id="lNote" rows="2" maxlength="2000"></textarea></div>
+  <p class="form-error" id="leadError" role="alert" hidden></p>
+  <div class="dialog-acts"><button type="button" class="btn quiet-danger" id="leadDelete">Delete lead</button><span class="push"></span><button type="button" class="btn" data-close>Cancel</button><button type="submit" class="btn" id="leadSaveNext">Save and add another</button><button type="submit" class="btn primary" id="leadSave">Save lead</button></div>
+</form></dialog>
+
+<dialog id="upDialog" class="wide">
+  <h2>Upload leads</h2>
+  <label class="dropzone" id="dropzone"><input type="file" id="upFile" multiple accept=".xlsx,.docx,.csv,.tsv,.txt" /><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 16v4h16v-4"/></svg><b id="upName">Choose a file or drop it here</b><small>Any Excel sheet works as it is. Name, company, e-mail and phone are found and sorted by themselves, in any order.</small></label>
+  <details id="pasteBox"><summary>Paste rows instead</summary><div class="field"><label for="pasteText" class="sr">Rows</label><textarea id="pasteText" rows="5" spellcheck="false" placeholder="Name, company, city, e-mail, phone"></textarea></div></details>
+  <div id="upPreview" aria-live="polite"></div>
+  <p class="form-error" id="upError" role="alert" hidden></p>
+  <div class="dialog-acts"><button type="button" class="btn" data-close>Cancel</button><button type="button" class="btn primary" id="upSave" disabled>Save leads</button></div>
+</dialog>
+
+<dialog id="drawer" class="drawer" aria-label="Lead"></dialog>
+
+<dialog id="allowDialog"><form id="allowForm" novalidate>
+  <h2>Mark as Allowed</h2>
+  <p>Only for leads who said that you may write to them. Their e-mails go out with a shorter pause in between.</p>
+  <div class="field"><label for="allowNote">How did they agree?</label><input id="allowNote" maxlength="200" placeholder="Said yes on the phone on 24 December" /></div>
+  <p class="form-error" id="allowError" role="alert" hidden></p>
+  <div class="dialog-acts"><button type="button" class="btn" data-close>Cancel</button><button type="submit" class="btn primary">Mark as Allowed</button></div>
+</form></dialog>
+
+<dialog id="answerDialog"><form id="answerForm" novalidate>
+  <h2>Save their answer</h2>
+  <p>The lead moves to Replied and gets no more automatic messages.</p>
+  <div class="field"><label for="answerFrom">Where</label><select id="answerFrom"><option value="phone">Phone call</option></select></div>
+  <div class="field"><label for="answerText">What did they say?</label><textarea id="answerText" rows="4"></textarea></div>
+  <p class="form-error" id="answerError" role="alert" hidden></p>
+  <div class="dialog-acts"><button type="button" class="btn" data-close>Cancel</button><button type="submit" class="btn primary">Save answer</button></div>
+</form></dialog>
+
+<dialog id="tplDialog" class="wide"><form id="tplForm" novalidate>
+  <h2 id="tplTitle">Add template</h2>
+  <div class="two-f"><div class="field"><label for="tName">Name</label><input id="tName" maxlength="60" /></div><div class="field" data-wa-only><label for="tChannel">For</label><select id="tChannel"><option value="email">E-mail</option><option value="whatsapp">WhatsApp</option></select></div></div>
+  <div class="field" id="tSubjectRow"><label for="tSubject">Subject</label><input id="tSubject" maxlength="200" /></div>
+  <div class="field"><label for="tBody">Text</label><textarea id="tBody" rows="8"></textarea></div>
+  <div class="ins" data-ins="tBody" style="margin-top:8px"></div>
+  <p class="form-error" id="tplError" role="alert" hidden></p>
+  <div class="dialog-acts"><button type="button" class="btn quiet-danger" id="tplDelete">Delete template</button><span class="push"></span><button type="button" class="btn" data-close>Cancel</button><button type="submit" class="btn primary">Save template</button></div>
+</form></dialog>
+
+<dialog id="userDialog"><form id="userForm" autocomplete="off" novalidate>
+  <h2 id="userTitle">Add user</h2>
+  <div class="field"><label for="uName">Name</label><input id="uName" maxlength="60" autocomplete="off" /></div>
+  <div class="field"><label for="uUsername">Username</label><input id="uUsername" maxlength="40" autocapitalize="none" spellcheck="false" autocomplete="off" /></div>
+  <div class="field"><label for="uPassword" id="uPasswordLabel">Password</label><div class="with-btn"><input id="uPassword" type="text" maxlength="200" spellcheck="false" autocapitalize="none" autocomplete="off" /><button type="button" class="btn" id="uGenerate">Generate</button></div></div>
+  <label class="switch" id="uActiveRow"><input type="checkbox" id="uActive" /><span></span>Account is on</label>
+  <p class="form-error" id="userError" role="alert" hidden></p>
+  <div class="dialog-acts"><button type="button" class="btn quiet-danger" id="uDelete">Delete user</button><span class="push"></span><button type="button" class="btn" data-close>Cancel</button><button type="submit" class="btn primary" id="uSave">Create user</button></div>
+</form></dialog>
+<dialog id="loginDialog"><h2>Login for the user</h2><p>Send this to the user now. The password cannot be shown again.</p><pre class="login-card" id="ldText"></pre><div class="dialog-acts"><button type="button" class="btn" data-close>Close</button><button type="button" class="btn primary" id="ldCopy">Copy login</button></div></dialog>
+
+<div class="toast" id="toast" role="status" popover="manual"></div>
+<script src="/assets/ui.js"></script>
+<script src="/assets/app.js"></script>
+<script src="/assets/motion.js"></script>
+</body>
+</html>

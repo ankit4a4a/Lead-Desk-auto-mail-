@@ -1,0 +1,21 @@
+{
+  "name": "mail-sender",
+  "version": "3.1.1",
+  "description": "E-mail sender: one e-mail for everybody, sent one by one from your Gmail accounts, replies saved per lead",
+  "main": "server.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test tests/text.test.js tests/align.test.js tests/desk.test.js tests/hidden.test.js",
+    "check": "node scripts/check-syntax.js"
+  },
+  "dependencies": {
+    "cookie-parser": "^1.4.6",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "mongodb": "^7.10.1"
+  },
+  "engines": {
+    "node": ">=20.19"
+  }
+}
